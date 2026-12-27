@@ -37,7 +37,9 @@ a = Analysis(
     hookspath=[],
     hooksconfig={},
     runtime_hooks=[],
-    excludes=[],
+    # Ferramentas de build e de teste que a análise de imports arrastava para o executável
+    # (por imports opcionais de dependências). O aplicativo não as usa em execução.
+    excludes=['PyInstaller', 'pytest', '_pytest', 'pluggy', 'iniconfig', 'pefile', 'altgraph', 'win32ctypes'],
     noarchive=False,
     optimize=0,
 )

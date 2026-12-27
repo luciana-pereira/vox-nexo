@@ -1,0 +1,47 @@
+# VoxNexo: finais de linha explícitos por tipo de arquivo.
+#
+# Política: o repositório guarda texto normalizado (LF no índice) e o working tree usa CRLF, como
+# definido em .editorconfig (end_of_line = crlf). Arquivos de Windows (.bat, .iss) exigem CRLF.
+# Este arquivo só define regras. Ele não converte nem reescreve arquivos existentes.
+
+# Padrão: o Git decide se o arquivo é texto.
+* text=auto
+
+# Código e configuração
+*.py            text eol=crlf
+*.toml          text eol=crlf
+*.yml           text eol=crlf
+*.yaml          text eol=crlf
+*.json          text eol=crlf
+*.spec          text eol=crlf
+.editorconfig   text eol=crlf
+.gitattributes  text eol=crlf
+.gitignore      text eol=crlf
+
+# Documentação e licenças em texto
+*.md            text eol=crlf
+*.txt           text eol=crlf
+
+# Scripts e instaladores do Windows (exigem CRLF)
+*.bat           text eol=crlf
+*.cmd           text eol=crlf
+*.ps1           text eol=crlf
+*.iss           text eol=crlf
+
+# Binários: nunca converter
+*.ttf           binary
+*.otf           binary
+*.woff          binary
+*.woff2         binary
+*.png           binary
+*.jpg           binary
+*.jpeg          binary
+*.webp          binary
+*.gif           binary
+*.ico           binary
+*.exe           binary
+*.dll           binary
+*.zip           binary
+*.docx          binary
+*.onnx          binary
+*.argosmodel    binary

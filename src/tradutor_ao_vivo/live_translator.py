@@ -2,13 +2,20 @@ import queue
 import re
 import threading
 import time
+from pathlib import Path
 
-import argostranslate.package
-import argostranslate.translate
-import av
-import numpy as np
-import soundcard as sc
-from faster_whisper import WhisperModel
+from . import local_resources
+
+# Impede consultas e downloads das bibliotecas. Precisa rodar ANTES de importar o Argos e o
+# faster-whisper, que leem essas variáveis na importação.
+local_resources.apply_offline_environment()
+
+import argostranslate.settings  # noqa: E402
+import argostranslate.translate  # noqa: E402
+import av  # noqa: E402
+import numpy as np  # noqa: E402
+import soundcard as sc  # noqa: E402
+from faster_whisper import WhisperModel  # noqa: E402
 
 SAMPLE_RATE = 16000
 WINDOW_SECONDS = 3
@@ -31,25 +38,51 @@ def remove_repeated_prefix(previous_text, current_text):
     return current_text.strip()
 
 
-def get_local_translation():
-    try:
-        return argostranslate.translate.get_translation_from_codes("en", "pt")
-    except Exception:
-        argostranslate.package.update_package_index()
-        available_packages = argostranslate.package.get_available_packages()
-        package = next(
-            (
-                item
-                for item in available_packages
-                if item.from_code == "en" and item.to_code == "pt"
-            ),
-            None,
+MINISBD_SENTENCIZER = "MiniSBDSentencizer"
+
+
+def load_whisper_model(model_dir):
+    """Carrega o Whisper do diretório local verificado. Nunca usa um identificador remoto."""
+    directory = Path(model_dir)
+    if not directory.is_dir():
+        raise local_resources.ResourceError(
+            local_resources.KIND_WHISPER_MISSING,
+            "O modelo de reconhecimento de fala (Whisper distil-small.en) não foi encontrado. "
+            + local_resources.INSTALL_HINT,
         )
-        if package is None:
-            raise RuntimeError("Não foi encontrado o modelo local inglês-português.")
-        package_path = package.download()
-        argostranslate.package.install_from_path(package_path)
-        return argostranslate.translate.get_translation_from_codes("en", "pt")
+    return WhisperModel(str(directory), compute_type="int8", local_files_only=True)
+
+
+def get_local_translation():
+    """Devolve a tradução local en→pt com o MiniSBD. Nunca baixa nada nem usa o Stanza."""
+    if argostranslate.settings.chunk_type != argostranslate.settings.ChunkType.MINISBD:
+        raise local_resources.ResourceError(
+            local_resources.KIND_SEGMENTER,
+            "O segmentador de sentenças do Argos não está configurado para o MiniSBD. "
+            "Reinicie o aplicativo; se o problema continuar, reinstale-o.",
+        )
+    try:
+        translation = argostranslate.translate.get_translation_from_codes("en", "pt")
+    except Exception as error:
+        raise local_resources.ResourceError(
+            local_resources.KIND_ARGOS_MISSING,
+            "O pacote de tradução do Argos (inglês → português) não está disponível. "
+            + local_resources.INSTALL_HINT,
+        ) from error
+    if translation is None:
+        raise local_resources.ResourceError(
+            local_resources.KIND_ARGOS_MISSING,
+            "O pacote de tradução do Argos (inglês → português) não está disponível. "
+            + local_resources.INSTALL_HINT,
+        )
+    sentencizer = getattr(getattr(translation, "underlying", translation), "sentencizer", None)
+    if sentencizer is not None and type(sentencizer).__name__ != MINISBD_SENTENCIZER:
+        raise local_resources.ResourceError(
+            local_resources.KIND_SEGMENTER,
+            "O Argos escolheu um segmentador de sentenças diferente do MiniSBD. O VoxNexo não "
+            "usa o Stanza como alternativa. " + local_resources.INSTALL_HINT,
+        )
+    return translation
 
 
 class LiveTranslator:
@@ -76,11 +109,16 @@ class LiveTranslator:
         try:
             self.started_at = time.monotonic()
             self.previous_window_text = ""
-            self._emit("status", message="Carregando reconhecimento de fala...")
-            model = WhisperModel("distil-small.en", compute_type="int8")
+            self._emit("status", message="Verificando modelos locais...")
+            resources = local_resources.prepare_local_resources()
 
-            self._emit("status", message="Preparando tradução offline...")
+            self._emit("status", message="Carregando reconhecimento de fala...")
+            model = load_whisper_model(resources.whisper_dir)
+
+            self._emit("status", message="Preparando tradução local...")
             translation = get_local_translation()
+            # Carrega o segmentador e o tradutor agora: uma falha aparece antes da captura.
+            translation.translate("Ready.")
 
             speaker = sc.get_speaker(self.speaker_name)
             loopback = sc.get_microphone(
@@ -95,6 +133,8 @@ class LiveTranslator:
                 message=f"Capturando somente o áudio de reprodução: {speaker.name}",
             )
             self._capture_loopback(loopback, model, translation)
+        except local_resources.ResourceError as error:
+            self._emit("error", message=error.message, title="Modelos locais indisponíveis")
         except Exception as error:
             self._emit("error", message=str(error))
         finally:

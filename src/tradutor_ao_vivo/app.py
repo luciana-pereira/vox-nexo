@@ -320,7 +320,9 @@ class TranslatorApp:
                 self._append_result(payload)
             elif event_type == "error":
                 self.status_text.set("Falha na captura")
-                messagebox.showerror("Não foi possível iniciar", payload["message"])
+                messagebox.showerror(
+                    payload.get("title", "Não foi possível iniciar"), payload["message"]
+                )
             elif event_type == "stopped":
                 self.is_running = False
                 self.start_button.configure(state="normal")
@@ -375,7 +377,12 @@ class TranslatorApp:
         self.root.destroy()
 
 
-def main():
+def main(argv=None):
+    from .selfcheck import parse_arguments, run_self_check
+
+    check, output = parse_arguments(sys.argv[1:] if argv is None else argv)
+    if check:
+        raise SystemExit(run_self_check(output))
     load_brand_font()
     root = tk.Tk()
     TranslatorApp(root)

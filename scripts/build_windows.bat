@@ -40,6 +40,6 @@ if errorlevel 1 exit /b 1
 echo.
 echo Aplicativo gerado em: dist\VoxNexo.exe
 echo Instalador gerado em: dist\installer\Setup_VoxNexo.exe
-echo Modelos de IA serao baixados gratuitamente na primeira execucao se ainda nao existirem.
+echo Os modelos de IA nao estao embutidos: instale-os com scripts\install_translation_model.py antes do primeiro uso.
 popd
 endlocal

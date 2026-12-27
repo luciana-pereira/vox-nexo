@@ -1,0 +1,55 @@
+# VoxNexo: arquivos que não devem ser versionados.
+# README.md e CONTRIBUTING.md já pedem que build, dist, modelos, áudio, documentos de sessão e
+# credenciais fiquem fora do controle de versão.
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+.venv/
+venv/
+
+# Testes, lint e cobertura
+.pytest_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+htmlcov/
+
+# Build e distribuição (PyInstaller e Inno Setup). O .spec em packaging/ continua versionado.
+/build/
+/dist/
+
+# Modelos locais (não são versionados; são instalados por scripts/install_translation_model.py)
+*.argosmodel
+*.onnx
+
+# Áudio temporário
+*.wav
+*.mp3
+*.flac
+*.ogg
+*.m4a
+
+# Documentos gerados pelo aplicativo e arquivos de bloqueio do Word
+voxnexo_transcricao_*.docx
+~$*.docx
+
+# Segredos, chaves e certificados privados
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.pfx
+*.p12
+
+# Logs
+*.log
+
+# Sistema operacional
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+.DS_Store

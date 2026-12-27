@@ -8,11 +8,11 @@
     "en": "VoxNexo — Desktop Audio Translator"
   },
   "subtitle": {
-    "pt": "Aplicativo Windows que transcreve áudio reproduzido pelo computador em inglês e apresenta a tradução local para português.",
-    "en": "Windows application that transcribes English audio played by the computer and displays a local Portuguese translation."
+    "pt": "Aplicativo Windows que transcreve o áudio em inglês reproduzido pelo computador e mostra a tradução para português, com processamento local.",
+    "en": "Windows application that transcribes English audio played by the computer and shows a Portuguese translation, with local processing."
   },
   "category": "ArchitectureEngineering",
-  "status": "MvpCompleted",
+  "status": "PocImplemented",
   "badgeLabel": {
     "pt": "Aplicativo desktop",
     "en": "Desktop application"
@@ -22,69 +22,105 @@
     "Python 3.13",
     "Tkinter",
     "WASAPI loopback",
+    "SoundCard",
     "faster-whisper",
+    "CTranslate2",
     "Argos Translate",
+    "MiniSBD",
+    "ONNX Runtime",
+    "PyAV",
+    "NumPy",
+    "python-docx",
     "PyInstaller",
     "Inno Setup",
     "pytest",
-    "Ruff"
+    "Ruff",
+    "GitHub Actions"
   ],
   "highlightNote": {
-    "pt": "Captura exclusivamente o áudio de reprodução do Windows; o processamento de voz e a tradução acontecem localmente, sem abrir o microfone.",
-    "en": "Captures Windows playback audio exclusively; speech processing and translation run locally without opening the microphone."
+    "pt": "Captura só o áudio de reprodução do Windows, sem abrir o microfone, e transcreve e traduz localmente com modelos verificados por SHA-256.",
+    "en": "Captures only Windows playback audio, without opening the microphone, and transcribes and translates locally with SHA-256-verified models."
   },
   "context": {
-    "pt": "O VoxNexo auxilia no acompanhamento de vídeos e reuniões em inglês. O usuário seleciona a saída de áudio do computador, inicia a captura e acompanha na interface os trechos originais e suas traduções para português.",
-    "en": "VoxNexo helps users follow English-language videos and meetings. The user selects the computer's audio output, starts capture, and follows the original segments and their Portuguese translations in the interface."
+    "pt": "Desenvolvi o VoxNexo para acompanhar aulas, cursos, palestras e vídeos em inglês sem depender das legendas oferecidas pelo conteúdo. O público que tenho em mente são profissionais que estudam ou trabalham com material em inglês e preferem ler em português.\n\nO aplicativo captura o áudio da saída escolhida por WASAPI loopback, transcreve a fala com o Whisper distil-small.en pelo faster-whisper e traduz cada trecho novo para português com o Argos Translate, usando o MiniSBD para segmentar as sentenças. Tudo roda no computador: o aplicativo não abre o microfone, não grava o áudio e não envia áudio nem texto a serviços externos. A sessão pode ser exportada para Word quando o usuário pede.\n\nOs modelos ficam fora do executável. Eles são instalados por um script separado, que baixa ou copia cada arquivo e confere o SHA-256. Antes de cada sessão, o aplicativo verifica os modelos de novo e recusa recursos ausentes ou alterados, com mensagens em português. Depois da instalação, nada é baixado.\n\nValidei a versão atual com a rede bloqueada para o processo, pelo código-fonte e pelo VoxNexo.exe: a verificação dos modelos, a carga do Whisper, a tradução, a abertura da interface e as mensagens de erro funcionaram sem rede. Testei a transcrição e a tradução com fala sintética gravada em arquivo. A captura WASAPI e o uso com áudio real ainda não foram validados na versão atual; usei uma versão anterior, que baixava os modelos na primeira execução, por mais de uma hora com conteúdo real no Windows 11, sem medições formais.\n\nO VoxNexo ainda não funciona em tempo real: os resultados aparecem em pequenos blocos, com atraso perceptível. A transcrição é fixa em inglês e a tradução em inglês para português. O instalador não foi testado, e o executável não é distribuído publicamente enquanto a licença do projeto e as obrigações das licenças embutidas não estiverem resolvidas. As 49 horas são uma estimativa de dedicação.",
+    "en": "I built VoxNexo to follow classes, courses, talks, and videos in English without relying on the subtitles offered by the content. I designed it for professionals who study or work with English material and prefer to read in Portuguese.\n\nThe application captures audio from the selected output through WASAPI loopback, transcribes speech with the Whisper distil-small.en model through faster-whisper, and translates each new segment into Portuguese with Argos Translate, using MiniSBD for sentence segmentation. Everything runs on the computer: the application does not open the microphone, does not record audio, and does not send audio or text to external services. The session can be exported to Word when the user asks for it.\n\nModels are kept outside the executable. A separate script installs them, downloading or copying each file and checking its SHA-256. Before each session, the application verifies the models again and refuses missing or altered resources, with messages in Portuguese. After installation, nothing is downloaded.\n\nI validated the current version with network access blocked for the process, from source and with VoxNexo.exe: model verification, Whisper loading, translation, opening the interface, and the error messages worked without network. I tested transcription and translation with synthetic speech recorded to a file. WASAPI capture and use with real audio have not been validated in the current version yet; I used an earlier version, which downloaded the models on first run, for more than an hour with real content on Windows 11, without formal measurements.\n\nVoxNexo does not run in real time yet: results appear in small blocks, with a noticeable delay. Transcription is fixed to English and translation to English-to-Portuguese. The installer has not been tested, and the executable is not publicly distributed while the project license and the obligations of the bundled licenses are unresolved. The 49 hours are an effort estimate."
   },
   "functionalRequirements": [
     {
-      "pt": "Capturar o áudio reproduzido na saída selecionada do Windows por WASAPI loopback, sem acessar o microfone.",
-      "en": "Capture audio played through the selected Windows output using WASAPI loopback, without accessing the microphone."
+      "pt": "Listar as saídas de áudio do Windows e capturar só a saída escolhida pelo usuário, por WASAPI loopback, sem abrir o microfone.",
+      "en": "List the Windows audio outputs and capture only the output chosen by the user, through WASAPI loopback, without opening the microphone."
     },
     {
-      "pt": "Transcrever fala em inglês com o modelo local distil-small.en.",
-      "en": "Transcribe English speech using the local distil-small.en model."
+      "pt": "Transcrever fala em inglês com o Whisper distil-small.en, carregado de um diretório local verificado por SHA-256.",
+      "en": "Transcribe English speech with Whisper distil-small.en, loaded from a local directory verified by SHA-256."
     },
     {
-      "pt": "Traduzir os trechos reconhecidos do inglês para português localmente.",
-      "en": "Translate recognized segments from English to Portuguese locally."
+      "pt": "Traduzir os trechos reconhecidos do inglês para português com o Argos Translate e segmentação de sentenças pelo MiniSBD.",
+      "en": "Translate recognized segments from English into Portuguese with Argos Translate and MiniSBD sentence segmentation."
     },
     {
-      "pt": "Permitir iniciar e parar a captura e acompanhar os resultados na interface.",
-      "en": "Allow users to start and stop capture and follow results in the interface."
+      "pt": "Evitar a repetição de texto entre janelas de áudio de 3 s com 2 s de sobreposição.",
+      "en": "Avoid repeated text across 3 s audio windows with 2 s of overlap."
     },
     {
-      "pt": "Exportar a transcrição e a tradução para um documento Word somente quando solicitado pelo usuário.",
-      "en": "Export the transcript and translation to a Word document only when requested by the user."
+      "pt": "Permitir iniciar e parar a sessão e mostrar o estado, o horário relativo, o original e a tradução de cada trecho.",
+      "en": "Allow starting and stopping the session and show the state, relative time, original text, and translation of each segment."
+    },
+    {
+      "pt": "Exportar a sessão para Word somente quando o usuário pedir, no destino escolhido.",
+      "en": "Export the session to Word only when the user asks, to the chosen destination."
+    },
+    {
+      "pt": "Instalar os modelos locais por download HTTPS ou cópia local, conferindo tamanho e SHA-256 de cada arquivo.",
+      "en": "Install the local models by HTTPS download or local copy, checking the size and SHA-256 of each file."
+    },
+    {
+      "pt": "Recusar modelos ausentes, incompletos ou alterados com mensagens em português e oferecer uma autoverificação sem interface (--check-resources).",
+      "en": "Refuse missing, incomplete, or altered models with messages in Portuguese and provide a headless self-check (--check-resources)."
     }
   ],
   "nonFunctionalRequirements": [
     {
-      "pt": "Manter áudio, transcrição e tradução locais durante a sessão, sem enviar trechos a serviços remotos.",
-      "en": "Keep audio, transcript, and translation local during the session, without sending segments to remote services."
+      "pt": "Executar a transcrição e a tradução localmente, sem enviar áudio ou texto da sessão a serviços externos.",
+      "en": "Run transcription and translation locally, without sending session audio or text to external services."
     },
     {
       "pt": "Não gravar o áudio em arquivo nem abrir o microfone.",
       "en": "Do not save audio to a file or open the microphone."
     },
     {
-      "pt": "Usar uma fila limitada para descartar áudio antigo quando o processamento ficar atrasado.",
-      "en": "Use a bounded queue to discard stale audio when processing falls behind."
+      "pt": "Funcionar sem rede depois da instalação dos modelos; o aplicativo não contém código de download.",
+      "en": "Work without network access after the models are installed; the application contains no download code."
     },
     {
-      "pt": "Separar interface, captura e inferência para manter responsiva a interface.",
-      "en": "Separate the interface, capture, and inference to keep the interface responsive."
+      "pt": "Usar uma fila de uma posição para descartar áudio antigo quando o processamento atrasa.",
+      "en": "Use a single-slot queue to discard stale audio when processing falls behind."
+    },
+    {
+      "pt": "Separar interface, captura e inferência em threads para manter a interface responsiva.",
+      "en": "Separate the interface, capture, and inference into threads to keep the interface responsive."
+    },
+    {
+      "pt": "Funcionar no Windows com Python 3.13 a partir do código-fonte. Validado no Windows 11; Windows 10 não testado.",
+      "en": "Run on Windows with Python 3.13 from source. Validated on Windows 11; Windows 10 not tested."
+    },
+    {
+      "pt": "Embutir a fonte da interface para não depender de fontes instaladas.",
+      "en": "Bundle the interface font so the application does not depend on installed fonts."
+    },
+    {
+      "pt": "Executar testes, lint e verificação de formatação em cada push e pull request.",
+      "en": "Run tests, lint, and a formatting check on every push and pull request."
     }
   ],
   "architecture": {
     "summary": {
-      "pt": "Aplicativo desktop em camadas: interface Tkinter, serviço de captura e tradução em segundo plano e módulo independente de exportação DOCX. A captura e a inferência trabalham em threads separadas e comunicam eventos à interface por filas.",
-      "en": "Layered desktop application: a Tkinter interface, a background capture and translation service, and an independent DOCX export module. Capture and inference run on separate threads and send events to the interface through queues."
+      "pt": "Organizei o aplicativo em três threads: a interface Tkinter, a sessão de tradução (LiveTranslator), que carrega os modelos, transcreve e traduz, e a captura, que lê o loopback pela biblioteca SoundCard. A comunicação é feita por filas. Um módulo separado localiza e verifica os modelos locais por SHA-256, e a instalação dos modelos fica num script que o aplicativo não importa. A exportação .docx é um módulo independente. Detalhes em ARCHITECTURE.md.",
+      "en": "I organized the application into three threads: the Tkinter interface, the translation session (LiveTranslator), which loads the models, transcribes, and translates, and the capture thread, which reads the loopback through the SoundCard library. They communicate through queues. A separate module locates the local models and verifies them by SHA-256, and model installation lives in a script that the application does not import. DOCX export is an independent module. Details in ARCHITECTURE.md."
     },
     "diagramDescription": {
-      "pt": "Fluxo: saída de áudio do Windows → WASAPI loopback → fila local limitada → faster-whisper → Argos Translate → interface Tkinter; a exportação DOCX é iniciada separadamente pelo usuário.",
-      "en": "Flow: Windows audio output → WASAPI loopback → bounded local queue → faster-whisper → Argos Translate → Tkinter interface; DOCX export is initiated separately by the user."
+      "pt": "Fluxo: saída de áudio do Windows → WASAPI loopback → janelas de 3 s numa fila de uma posição → faster-whisper (distil-small.en) → remoção do texto repetido → Argos Translate com MiniSBD → interface Tkinter. Antes da captura, os modelos são verificados na pasta local. A exportação .docx é iniciada pelo usuário. O diagrama Mermaid está em ARCHITECTURE.md.",
+      "en": "Flow: Windows audio output → WASAPI loopback → 3 s windows in a single-slot queue → faster-whisper (distil-small.en) → repeated-text removal → Argos Translate with MiniSBD → Tkinter interface. Before capture starts, the models are verified in the local folder. DOCX export is started by the user. The Mermaid diagram is in ARCHITECTURE.md."
     }
   },
   "adrs": [
@@ -104,8 +140,18 @@
       },
       "consequences": [
         {
-          "pt": "A captura fica restrita ao áudio de reprodução do Windows e a fonte é escolhida explicitamente pelo usuário.",
-          "en": "Capture is limited to Windows playback audio, and the source is explicitly selected by the user."
+          "pt": "A captura fica restrita ao áudio de reprodução do Windows, e a fonte é escolhida pelo usuário. O loopback captura tudo o que a saída reproduz, inclusive sons de outros programas.",
+          "en": "Capture is limited to Windows playback audio, and the user chooses the source. The loopback captures everything the output plays, including sounds from other programs."
+        }
+      ],
+      "evidence": [
+        {
+          "pt": "Código: live_translator.py abre o loopback com get_microphone(include_loopback=True) e recusa a fonte se isloopback for falso.",
+          "en": "Code: live_translator.py opens the loopback with get_microphone(include_loopback=True) and refuses the source if isloopback is false."
+        },
+        {
+          "pt": "ARCHITECTURE.md, seção Decisões de arquitetura.",
+          "en": "ARCHITECTURE.md, Architecture decisions section."
         }
       ]
     },
@@ -120,13 +166,31 @@
         "en": "Session audio and text should not depend on remote inference services."
       },
       "decision": {
-        "pt": "Executar faster-whisper e Argos Translate localmente após baixar os modelos para o cache do usuário.",
-        "en": "Run faster-whisper and Argos Translate locally after downloading models to the user's cache."
+        "pt": "Executar faster-whisper e Argos Translate localmente, com os modelos instalados numa pasta local e verificados por SHA-256 antes de cada sessão, sem nenhum download durante o uso.",
+        "en": "Run faster-whisper and Argos Translate locally, with models installed in a local folder and verified by SHA-256 before each session, with no downloads during use."
       },
       "consequences": [
         {
-          "pt": "A inferência não envia trechos para serviços externos, mas a primeira configuração precisa baixar dependências e modelos.",
-          "en": "Inference does not send segments to external services, but initial setup must download dependencies and models."
+          "pt": "Áudio e texto ficam no computador, e não há chave de API. A instalação dos modelos é um passo separado, com rede ou por cópia local.",
+          "en": "Audio and text stay on the computer, and no API key is needed. Model installation is a separate step, with network access or from a local copy."
+        },
+        {
+          "pt": "O Whisper é carregado de um diretório local com local_files_only=True, e o MiniSBD substitui o Stanza na segmentação de sentenças, o que elimina as consultas de rede dessas bibliotecas.",
+          "en": "Whisper is loaded from a local directory with local_files_only=True, and MiniSBD replaces Stanza for sentence segmentation, which removes the network requests of these libraries."
+        },
+        {
+          "pt": "A inferência usa a CPU do computador e ainda não alcança tempo real.",
+          "en": "Inference uses the computer's CPU and does not reach real time yet."
+        }
+      ],
+      "evidence": [
+        {
+          "pt": "Código: live_translator.py (load_whisper_model, get_local_translation) e local_resources.py (manifesto SHA-256 e modo offline). Testes: tests/test_local_resources.py e tests/test_live_translator_local.py.",
+          "en": "Code: live_translator.py (load_whisper_model, get_local_translation) and local_resources.py (SHA-256 manifest and offline mode). Tests: tests/test_local_resources.py and tests/test_live_translator_local.py."
+        },
+        {
+          "pt": "Validado com a rede bloqueada para o processo (AppContainer do Windows), pelo código-fonte e pelo VoxNexo.exe. ARCHITECTURE.md, seção Decisões de arquitetura.",
+          "en": "Validated with network access blocked for the process (Windows AppContainer), from source and with VoxNexo.exe. ARCHITECTURE.md, Architecture decisions section."
         }
       ]
     },
@@ -146,8 +210,150 @@
       },
       "consequences": [
         {
-          "pt": "O processamento prioriza trechos recentes e evita uma fila crescente, embora possa perder áudio quando o sistema estiver sob carga.",
-          "en": "Processing prioritizes recent segments and prevents an ever-growing queue, though audio may be dropped under heavy system load."
+          "pt": "O processamento prioriza trechos recentes e evita atraso crescente, mas pode descartar áudio quando o computador está sob carga. O descarte ainda não é informado ao usuário.",
+          "en": "Processing prioritizes recent segments and avoids growing delay, but may drop audio when the computer is under load. Drops are not reported to the user yet."
+        }
+      ],
+      "evidence": [
+        {
+          "pt": "Código: live_translator.py usa queue.Queue(maxsize=1) e, com a fila cheia, troca a janela antiga pela nova.",
+          "en": "Code: live_translator.py uses queue.Queue(maxsize=1) and, when the queue is full, replaces the older window with the new one."
+        },
+        {
+          "pt": "ARCHITECTURE.md, seção Decisões de arquitetura.",
+          "en": "ARCHITECTURE.md, Architecture decisions section."
+        }
+      ]
+    },
+    {
+      "id": "ADR-004",
+      "title": {
+        "pt": "Janela deslizante com remoção de repetição",
+        "en": "Sliding window with repeated-text removal"
+      },
+      "context": {
+        "pt": "O modelo recebe trechos finitos de áudio, e uma frase pode ser cortada na fronteira entre trechos. Eu queria preservar a continuidade da fala e reduzir esses cortes.",
+        "en": "The model receives finite audio segments, and a sentence can be cut at a segment boundary. I wanted to preserve speech continuity and reduce those cuts."
+      },
+      "decision": {
+        "pt": "Montar janelas de 3 s com 2 s de sobreposição e remover do texto atual o prefixo que repete o final do texto da janela anterior, comparando palavras sem pontuação e sem diferenciar maiúsculas.",
+        "en": "Build 3 s windows with 2 s of overlap and remove from the current text the prefix that repeats the end of the previous window's text, comparing words without punctuation and case."
+      },
+      "consequences": [
+        {
+          "pt": "A repetição entre janelas é filtrada e coberta por testes unitários. Cada janela reprocessa 2 s de áudio, e o atraso inclui a janela de 3 s mais a inferência.",
+          "en": "Repetition across windows is filtered and covered by unit tests. Each window reprocesses 2 s of audio, and the delay includes the 3 s window plus inference."
+        },
+        {
+          "pt": "A comparação por palavra pode remover uma repetição legítima na fronteira entre janelas.",
+          "en": "Word-based comparison can remove a legitimate repetition at the window boundary."
+        }
+      ],
+      "evidence": [
+        {
+          "pt": "Código: live_translator.py (WINDOW_SECONDS, OVERLAP_SECONDS, remove_repeated_prefix). Testes: tests/test_live_translator.py.",
+          "en": "Code: live_translator.py (WINDOW_SECONDS, OVERLAP_SECONDS, remove_repeated_prefix). Tests: tests/test_live_translator.py."
+        },
+        {
+          "pt": "ARCHITECTURE.md, seção Decisões de arquitetura.",
+          "en": "ARCHITECTURE.md, Architecture decisions section."
+        }
+      ]
+    },
+    {
+      "id": "ADR-005",
+      "title": {
+        "pt": "Idioma fixo inglês para português",
+        "en": "Fixed English-to-Portuguese language pair"
+      },
+      "context": {
+        "pt": "O VoxNexo atende quem acompanha conteúdo em inglês e lê em português. Escolhi o distil-small.en por ser um modelo leve para rodar na CPU.",
+        "en": "VoxNexo serves people who follow English content and read Portuguese. I chose distil-small.en because it is a light model to run on the CPU."
+      },
+      "decision": {
+        "pt": "Fixar a transcrição em inglês com o modelo distil-small.en (compute_type int8) e a tradução em inglês para português com Argos Translate.",
+        "en": "Fix transcription to English with the distil-small.en model (compute_type int8) and translation to English-to-Portuguese with Argos Translate."
+      },
+      "consequences": [
+        {
+          "pt": "Não há suporte a outros idiomas de origem, e trocar o par de idiomas exige mudar o código. O Argos pode produzir português europeu e traduz trechos curtos com menos naturalidade.",
+          "en": "Other source languages are not supported, and changing the language pair requires code changes. Argos may produce European Portuguese and translates short segments less naturally."
+        },
+        {
+          "pt": "A qualidade da transcrição e da tradução ainda não foi medida de forma sistemática.",
+          "en": "Transcription and translation quality have not been measured systematically yet."
+        }
+      ],
+      "evidence": [
+        {
+          "pt": "Código: live_translator.py (language=\"en\", get_translation_from_codes(\"en\", \"pt\")) e local_resources.py (WHISPER_MODEL_NAME).",
+          "en": "Code: live_translator.py (language=\"en\", get_translation_from_codes(\"en\", \"pt\")) and local_resources.py (WHISPER_MODEL_NAME)."
+        },
+        {
+          "pt": "ARCHITECTURE.md, seção Decisões de arquitetura.",
+          "en": "ARCHITECTURE.md, Architecture decisions section."
+        }
+      ]
+    },
+    {
+      "id": "ADR-006",
+      "title": {
+        "pt": "Seleção explícita da saída de áudio",
+        "en": "Explicit audio output selection"
+      },
+      "context": {
+        "pt": "O computador pode ter várias saídas de áudio, e capturar a errada resulta em silêncio ou em áudio indesejado.",
+        "en": "The computer may have several audio outputs, and capturing the wrong one yields silence or unwanted audio."
+      },
+      "decision": {
+        "pt": "Listar as saídas visíveis ao Windows, pré-selecionar a padrão e exigir que o usuário inicie a captura.",
+        "en": "List the outputs visible to Windows, preselect the default one, and require the user to start capture."
+      },
+      "consequences": [
+        {
+          "pt": "A fonte é visível e escolhida pelo usuário. A lista é lida na abertura do aplicativo, então uma saída conectada depois exige reabri-lo, e a seleção fica bloqueada durante a sessão.",
+          "en": "The source is visible and chosen by the user. The list is read when the application opens, so an output connected later requires reopening it, and the selection is locked during a session."
+        }
+      ],
+      "evidence": [
+        {
+          "pt": "Código: app.py (lista de saídas, saída padrão pré-selecionada e botão Iniciar tradução).",
+          "en": "Code: app.py (output list, default output preselected, and Start translation button)."
+        },
+        {
+          "pt": "ARCHITECTURE.md, seção Decisões de arquitetura.",
+          "en": "ARCHITECTURE.md, Architecture decisions section."
+        }
+      ]
+    },
+    {
+      "id": "ADR-007",
+      "title": {
+        "pt": "Executável sem modelos embutidos",
+        "en": "Executable without bundled models"
+      },
+      "context": {
+        "pt": "O aplicativo deve rodar para quem não tem Python instalado, e os modelos somam cerca de 420 MB.",
+        "en": "The application must run for people without Python installed, and the models add up to about 420 MB."
+      },
+      "decision": {
+        "pt": "Gerar um executável com PyInstaller sem os modelos, que são instalados ao lado dele ou na pasta do usuário e verificados por SHA-256. Um instalador Inno Setup por usuário, sem privilégios de administrador, está configurado.",
+        "en": "Build an executable with PyInstaller without the models, which are installed next to it or in the user's folder and verified by SHA-256. A per-user Inno Setup installer, without administrator privileges, is configured."
+      },
+      "consequences": [
+        {
+          "pt": "O executável onefile tem cerca de 411 MB e extrai cerca de 1,2 GB a cada início, o que deixa a partida lenta. O executável não é assinado, o instalador ainda não foi testado e a CI não executa o build.",
+          "en": "The onefile executable is about 411 MB and extracts about 1.2 GB at every start, which makes startup slow. The executable is not signed, the installer has not been tested yet, and CI does not run the build."
+        }
+      ],
+      "evidence": [
+        {
+          "pt": "Configuração: packaging/windows/tradutor_ao_vivo.spec, packaging/windows/installer.iss e scripts/build_windows.bat. O VoxNexo.exe gerado com PyInstaller 6.22.3 passou na autoverificação com a rede bloqueada.",
+          "en": "Configuration: packaging/windows/tradutor_ao_vivo.spec, packaging/windows/installer.iss, and scripts/build_windows.bat. The VoxNexo.exe built with PyInstaller 6.22.3 passed the self-check with the network blocked."
+        },
+        {
+          "pt": "ARCHITECTURE.md, seção Decisões de arquitetura.",
+          "en": "ARCHITECTURE.md, Architecture decisions section."
         }
       ]
     }
@@ -159,8 +365,18 @@
         "en": "Run transcription and translation locally."
       },
       "rationale": {
-        "pt": "Benefícios: Evita enviar áudio ou texto da sessão a serviços remotos e dispensa chave de API para inferência.\nCustos: A inferência consome recursos do computador e os modelos precisam ser baixados na configuração inicial.",
-        "en": "Benefits: Avoids sending session audio or text to remote services and requires no API key for inference.\nCosts: Inference uses the computer's resources, and models must be downloaded during initial setup."
+        "pt": "Benefícios: Evita enviar áudio ou texto da sessão a serviços remotos e dispensa chave de API para inferência.\nCustos: A inferência consome recursos do computador e os modelos precisam ser instalados na configuração inicial.",
+        "en": "Benefits: Avoids sending session audio or text to remote services and requires no API key for inference.\nCosts: Inference uses the computer's resources, and models must be installed during initial setup."
+      }
+    },
+    {
+      "decision": {
+        "pt": "Manter os modelos fora do executável e verificá-los por SHA-256 a cada sessão.",
+        "en": "Keep models outside the executable and verify them by SHA-256 at every session."
+      },
+      "rationale": {
+        "pt": "Benefícios: Executável menor, recursos conferidos antes do uso e funcionamento sem rede depois da instalação.\nCustos: Exige um passo de instalação separado e cerca de 1 s de verificação no início de cada sessão.",
+        "en": "Benefits: Smaller executable, resources checked before use, and offline operation after installation.\nCosts: Requires a separate installation step and about 1 s of verification at the start of each session."
       }
     },
     {
@@ -182,27 +398,97 @@
         "pt": "Benefícios: Evita exportações inesperadas e dá ao usuário controle sobre a criação do arquivo.\nCustos: O usuário precisa iniciar a exportação e escolher o destino do documento.",
         "en": "Benefits: Avoids unexpected exports and gives users control over file creation.\nCosts: Users must initiate the export and choose where to save the document."
       }
+    },
+    {
+      "decision": {
+        "pt": "Fixar o idioma de origem em inglês com o modelo distil-small.en.",
+        "en": "Fix the source language to English with the distil-small.en model."
+      },
+      "rationale": {
+        "pt": "Benefícios: Não há configuração de idioma a ser feita pelo usuário.\nCustos: Outros idiomas de origem não são reconhecidos, e a tradução é fixa em inglês para português, com possível variante europeia.",
+        "en": "Benefits: The user has no language to configure.\nCosts: Other source languages are not recognized, and translation is fixed to English-to-Portuguese, possibly in a European variant."
+      }
+    },
+    {
+      "decision": {
+        "pt": "Usar janelas de 3 s com 2 s de sobreposição.",
+        "en": "Use 3 s windows with 2 s of overlap."
+      },
+      "rationale": {
+        "pt": "Benefícios: Uma nova janela é processada a cada 1 s de áudio novo, e o texto repetido entre janelas é filtrado.\nCustos: Cada janela reprocessa 2 s de áudio, e o atraso inclui a janela de 3 s mais a inferência.",
+        "en": "Benefits: A new window is processed for every 1 s of new audio, and text repeated across windows is filtered.\nCosts: Each window reprocesses 2 s of audio, and the delay includes the 3 s window plus inference."
+      }
     }
   ],
   "quality": {
     "tests": {
-      "pt": "Testes automatizados com pytest para a lógica do tradutor e a exportação Word; não há métrica de cobertura documentada.",
-      "en": "Automated pytest tests cover translator logic and Word export; no coverage metric is documented."
+      "pt": "Uso pytest com 84 funções de teste (100 casos com parametrização): remoção de texto repetido, exportação Word, verificação dos modelos locais, recusa de recursos ausentes ou alterados, ausência de rede e de código de download nos módulos de execução, instalador de modelos e autoverificação. Testes de integração opcionais usam os modelos reais. Captura, reamostragem, interface e empacotamento ainda não têm teste automatizado. Validei a versão atual com a rede bloqueada pelo código-fonte e pelo executável; a captura WASAPI com áudio real ainda não foi validada nessa versão.",
+      "en": "I use pytest with 84 test functions (100 cases with parametrization): repeated-text removal, Word export, local model verification, refusal of missing or altered resources, no network access and no download code in the runtime modules, the model installer, and the self-check. Optional integration tests use the real models. Capture, resampling, the interface, and packaging have no automated tests yet. I validated the current version with the network blocked, from source and with the executable; WASAPI capture with real audio has not been validated in this version yet."
     },
     "security": {
-      "pt": "O fluxo de áudio não abre o microfone, não grava o áudio e não envia trechos para inferência remota. Não há autenticação, pois o aplicativo é local.",
-      "en": "The audio flow does not open the microphone, record audio, or send segments for remote inference. Authentication is not used because the application is local."
+      "pt": "O aplicativo não abre o microfone, não grava o áudio e não envia áudio nem texto a serviços externos. Não há conta, telemetria nem logs em disco. O código do aplicativo não abre conexões de rede; só o instalador de modelos usa a rede, por HTTPS, e cada modelo é verificado por SHA-256 na instalação e antes de cada sessão. As dependências Python ainda não têm arquivo de lock, e o .docx exportado não é criptografado.",
+      "en": "The application does not open the microphone, does not record audio, and does not send audio or text to external services. There is no account, telemetry, or disk logging. The application code opens no network connections; only the model installer uses the network, over HTTPS, and each model is verified by SHA-256 at installation and before each session. Python dependencies have no lock file yet, and the exported .docx is not encrypted."
     },
     "observability": {
-      "pt": "A interface apresenta o estado da captura e erros de processamento ao usuário; não há monitoramento distribuído.",
-      "en": "The interface displays capture status and processing errors to the user; distributed monitoring is not implemented."
+      "pt": "A interface mostra o estado da sessão e os erros ao usuário, e a autoverificação (--check-resources) informa o resultado por código de saída e arquivo. Não há logs persistentes.",
+      "en": "The interface shows the session state and errors to the user, and the self-check (--check-resources) reports its result through an exit code and a file. There are no persistent logs."
     },
     "delivery": {
-      "pt": "GitHub Actions executa testes e lint no Windows com Python 3.13; o script de build gera executável PyInstaller e instalador Inno Setup.",
-      "en": "GitHub Actions runs tests and lint on Windows with Python 3.13; the build script produces a PyInstaller executable and an Inno Setup installer."
+      "pt": "O GitHub Actions executa pytest e Ruff (lint e formato) no Windows com Python 3.13 a cada push e pull request. O script de build gera o VoxNexo.exe com PyInstaller e o instalador com Inno Setup; a CI não gera esses artefatos. O executável gerado com PyInstaller 6.22.3 tem cerca de 411 MB, não inclui os modelos e passou na autoverificação com a rede bloqueada. O instalador não foi testado, o executável não é assinado e não há distribuição pública.",
+      "en": "GitHub Actions runs pytest and Ruff (lint and format) on Windows with Python 3.13 on every push and pull request. The build script produces VoxNexo.exe with PyInstaller and the installer with Inno Setup; CI does not build these artifacts. The executable built with PyInstaller 6.22.3 is about 411 MB, does not include the models, and passed the self-check with the network blocked. The installer has not been tested, the executable is not signed, and there is no public distribution."
     }
   },
-  "results": [],
+  "results": [
+    {
+      "kind": "Delivered",
+      "label": {
+        "pt": "Aplicativo desktop v1.0.0: captura loopback, transcrição e tradução locais, interface Tkinter e exportação Word.",
+        "en": "Desktop application v1.0.0: loopback capture, local transcription and translation, Tkinter interface, and Word export."
+      }
+    },
+    {
+      "kind": "Delivered",
+      "label": {
+        "pt": "Modelos locais instalados por script e verificados por SHA-256, sem download durante o uso.",
+        "en": "Local models installed by script and verified by SHA-256, with no downloads during use."
+      }
+    },
+    {
+      "kind": "Delivered",
+      "label": {
+        "pt": "Funcionamento sem rede validado com o acesso bloqueado, pelo código-fonte e pelo VoxNexo.exe.",
+        "en": "Offline operation validated with network access blocked, from source and with VoxNexo.exe."
+      }
+    },
+    {
+      "kind": "Delivered",
+      "label": {
+        "pt": "CI no Windows com pytest e Ruff; 84 funções de teste.",
+        "en": "CI on Windows with pytest and Ruff; 84 test functions."
+      }
+    },
+    {
+      "kind": "InValidation",
+      "label": {
+        "pt": "Captura WASAPI e uso com áudio real na versão atual, ainda não validados.",
+        "en": "WASAPI capture and use with real audio in the current version, not validated yet."
+      }
+    },
+    {
+      "kind": "InValidation",
+      "label": {
+        "pt": "Latência e uso de recursos ainda não medidos de forma sistemática; o aplicativo não alcança tempo real.",
+        "en": "Latency and resource usage not measured systematically yet; the application does not reach real time."
+      }
+    },
+    {
+      "kind": "InValidation",
+      "label": {
+        "pt": "Instalador, Windows 10 e distribuição pública do executável, ainda pendentes.",
+        "en": "Installer, Windows 10, and public distribution of the executable, still pending."
+      }
+    }
+  ],
   "learnings": [
     {
       "pt": "Separar captura, inferência e interface em threads e filas ajuda a manter a aplicação responsiva.",
@@ -213,22 +499,54 @@
       "en": "A bounded queue is important in continuous processing when prioritizing recent data is more useful than accumulating delay."
     },
     {
-      "pt": "Modelos locais favorecem privacidade, mas exigem atenção ao tamanho dos downloads e aos recursos disponíveis no computador.",
-      "en": "Local models favor privacy, but require consideration of download size and available computer resources."
+      "pt": "Funcionar sem rede exige mais do que rodar modelos localmente: as bibliotecas também consultam a rede, e só carregar recursos verificados de uma pasta local torna o comportamento previsível.",
+      "en": "Working offline takes more than running models locally: libraries also query the network, and only loading verified resources from a local folder makes the behavior predictable."
+    },
+    {
+      "pt": "Empacotar modelos de IA em Python traz custos de tamanho, tempo de partida e licenciamento que precisam ser avaliados desde o início.",
+      "en": "Packaging Python AI models brings size, startup time, and licensing costs that need to be evaluated from the start."
     }
   ],
   "nextSteps": [
     {
-      "pt": "Adicionar suporte a idiomas de origem além do inglês.",
-      "en": "Add support for source languages beyond English."
+      "pt": "Validar a captura WASAPI com conteúdo real na versão atual, inclusive sem rede, e registrar roteiro e resultados.",
+      "en": "Validate WASAPI capture with real content in the current version, including offline, and record the script and results."
     },
     {
-      "pt": "Avaliar e documentar latência e qualidade da tradução em diferentes computadores e condições de áudio.",
-      "en": "Evaluate and document translation latency and quality across different computers and audio conditions."
+      "pt": "Gerar e testar o instalador e definir como entregar os modelos junto com o aplicativo.",
+      "en": "Build and test the installer and define how to deliver the models with the application."
     },
     {
-      "pt": "Adicionar monitoramento local opcional de desempenho sem coletar áudio ou conteúdo da transcrição.",
-      "en": "Add optional local performance monitoring without collecting audio or transcript content."
+      "pt": "Avaliar um build onedir para reduzir o tempo de partida do executável.",
+      "en": "Evaluate a onedir build to reduce the executable's startup time."
+    },
+    {
+      "pt": "Definir a licença do projeto e cumprir as obrigações das licenças embutidas no executável antes de qualquer distribuição pública.",
+      "en": "Define the project license and meet the obligations of the licenses bundled in the executable before any public distribution."
+    },
+    {
+      "pt": "Adicionar testes automatizados de captura, reamostragem e ciclo de vida do LiveTranslator.",
+      "en": "Add automated tests for capture, resampling, and the LiveTranslator lifecycle."
+    },
+    {
+      "pt": "Medir latência, uso de recursos e taxa de descarte em diferentes computadores.",
+      "en": "Measure latency, resource usage, and drop rate on different computers."
+    },
+    {
+      "pt": "Validar o Windows 10 ou ajustar os requisitos.",
+      "en": "Validate Windows 10 or adjust the requirements."
+    },
+    {
+      "pt": "Avisar o usuário quando janelas de áudio forem descartadas.",
+      "en": "Notify the user when audio windows are dropped."
+    },
+    {
+      "pt": "Suportar idiomas de origem além do inglês.",
+      "en": "Support source languages beyond English."
     }
-  ]
+  ],
+  "docsUrl": "https://github.com/luciana-pereira/vox-nexo/blob/master/ARCHITECTURE.md",
+  "studyType": "ProofOfConcept",
+  "date": "2026-11-23",
+  "estimatedHours": 49
 }

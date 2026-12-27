@@ -1,10 +1,14 @@
-from tradutor_ao_vivo.live_translator import get_local_translation
+"""Instala e verifica os modelos locais do VoxNexo (Whisper, MiniSBD e pacote Argos en→pt).
 
+A instalação baixa os arquivos (rede) e confere o SHA-256 de cada um. O aplicativo em uso normal
+não baixa nada. Para só verificar, sem rede:
 
-def main():
-    get_local_translation()
-    print("Modelo inglês-português instalado e pronto para uso local.")
+    python scripts\\install_translation_model.py --check
+"""
 
+import sys
+
+from tradutor_ao_vivo.model_installer import main
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())
