@@ -118,9 +118,10 @@
       "pt": "Organizei o aplicativo em três threads: a interface Tkinter, a sessão de tradução (LiveTranslator), que carrega os modelos, transcreve e traduz, e a captura, que lê o loopback pela biblioteca SoundCard. A comunicação é feita por filas. Um módulo separado localiza e verifica os modelos locais por SHA-256, e a instalação dos modelos fica num script que o aplicativo não importa. A exportação .docx é um módulo independente. Detalhes em ARCHITECTURE.md.",
       "en": "I organized the application into three threads: the Tkinter interface, the translation session (LiveTranslator), which loads the models, transcribes, and translates, and the capture thread, which reads the loopback through the SoundCard library. They communicate through queues. A separate module locates the local models and verifies them by SHA-256, and model installation lives in a script that the application does not import. DOCX export is an independent module. Details in ARCHITECTURE.md."
     },
+    "diagram": ".portfolio/images/vox-nexo/architecture.webp",
     "diagramDescription": {
-      "pt": "Fluxo: saída de áudio do Windows → WASAPI loopback → janelas de 3 s numa fila de uma posição → faster-whisper (distil-small.en) → remoção do texto repetido → Argos Translate com MiniSBD → interface Tkinter. Antes da captura, os modelos são verificados na pasta local. A exportação .docx é iniciada pelo usuário. O diagrama Mermaid está em ARCHITECTURE.md.",
-      "en": "Flow: Windows audio output → WASAPI loopback → 3 s windows in a single-slot queue → faster-whisper (distil-small.en) → repeated-text removal → Argos Translate with MiniSBD → Tkinter interface. Before capture starts, the models are verified in the local folder. DOCX export is started by the user. The Mermaid diagram is in ARCHITECTURE.md."
+      "pt": "Fluxo: saída de áudio do Windows → WASAPI loopback → janelas de 3 s numa fila de uma posição → faster-whisper (distil-small.en) → remoção do texto repetido → Argos Translate com MiniSBD → interface Tkinter. Antes da captura, os modelos são verificados na pasta local. A exportação .docx é iniciada pelo usuário. A versão visual da arquitetura está em .portfolio/images/vox-nexo/architecture.webp, e o diagrama Mermaid detalhado está em ARCHITECTURE.md.",
+      "en": "Flow: Windows audio output → WASAPI loopback → 3 s windows in a single-slot queue → faster-whisper (distil-small.en) → repeated-text removal → Argos Translate with MiniSBD → Tkinter interface. Before capture starts, the models are verified in the local folder. DOCX export is started by the user. The visual architecture diagram is in .portfolio/images/vox-nexo/architecture.webp, and the detailed Mermaid diagram is in ARCHITECTURE.md."
     }
   },
   "adrs": [
@@ -546,6 +547,8 @@
     }
   ],
   "docsUrl": "https://github.com/luciana-pereira/vox-nexo/blob/master/ARCHITECTURE.md",
+  "coverVisual": ".portfolio/images/vox-nexo/cover.webp",
+  "thumbnail": ".portfolio/images/vox-nexo/thumbnail.webp",
   "studyType": "ProofOfConcept",
   "date": "2026-11-23",
   "estimatedHours": 49
