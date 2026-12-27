@@ -1,5 +1,7 @@
 # VoxNexo
 
+Português | [English](README.en.md)
+
 O VoxNexo é um aplicativo desktop para Windows que captura o áudio reproduzido pelo computador, transcreve a fala em inglês e mostra a tradução para português. Todo o processamento acontece no próprio computador: o aplicativo não abre o microfone, não grava o áudio em arquivo e não envia áudio nem texto a serviços externos.
 
 O projeto é um protótipo funcional, versão 1.0.0.
